@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  seeker:
+    image: thewhiteh4t/seeker:latest
+    # If you prefer to build from the local repository instead of pulling the image, uncomment the next line:
+    # build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      DEBUG_HTTP: "0"
+      TEMPLATE: "0"
+      TITLE: "Seeker"
+      REDIRECT: ""
+      IMAGE: ""
+      DESC: ""
+      SITENAME: ""
+      DISPLAY_URL: ""
+      MEM_NUM: ""
+      ONLINE_NUM: ""
+      TELEGRAM: "${TELEGRAM}"
+      WEBHOOK: "${WEBHOOK}"
+    volumes:
+      - ./data/logs:/root/seeker/logs
+      - ./data/db:/root/seeker/db
+      - ./template:/root/seeker/template:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    # If the official image fails to start due to entrypoint issues, uncomment and use the explicit python command below:
+    # command: ["python3", "/root/seeker/seeker.py"]
